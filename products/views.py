@@ -6,6 +6,8 @@ from .models import InventoryItem
 from .serializers import InventoryItemSerializer
 from .models import Sale
 from .serializers import SaleSerializer
+from .models import InventoryItem, Sale, RecipeIngredient
+from .serializers import InventoryItemtSerializer, SaleSerializer, RecipeIngredientSerializer
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
@@ -16,5 +18,10 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
     serializer_class = InventoryItemSerializer
 
 class SaleViewSet(viewsets.ModelViewSet):
-    queryset = Sale.objects.all().order_by('-sale_date')
+    queryset = Sale.objects.all().order_by('-sold_at')
     serializer_class = SaleSerializer
+
+class RecipeIngredientViewSet(viewsets.ModelViewSet):
+    queryset = RecipeIngredient.objects.all()
+    serializer_class = RecipeIngredientSerializer
+    

@@ -45,25 +45,24 @@ class Sale(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='sales')
     quantity_sold = models.PositiveIntegerField()
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
-    sale_date = models.DateTimeField(auto_now_add=True)
+    sold_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Sale of {self.product.name} on {self.sale_date}"
+        return f"Sold {self.quantity_sold} x {self.product.name} on {self.sold_at.date()}"
     
-    def save(self, *args, **kwargs):
+    def save(self, *args, **kwargs):  
         self.total_price = self.product.price * self.quantity_sold
-        super().save(*args, **kwargs)
-
+        
         is_new = self.pk is None
+    
         super().save(*args, **kwargs)
-
-       
+        
         if is_new:
-         for recipe_item in self.product.recipe.all():
-            total_needed = recipe_item.quantity_needed * self.quantity_sold
-            inventory = recipe_item.inventory_item
-            inventory.quantity -= total_needed
-            inventory.save()
+            for recipe_item in self.product.recipe_ingredients.all():  
+                total_needed = recipe_item.quantity_required * self.quantity_sold 
+                inventory = recipe_item.ingredient
+                inventory.quantity -= total_needed
+                inventory.save()
 
 
     class RecipeIngredient(models.Model):
@@ -71,5 +70,5 @@ class Sale(models.Model):
         ingredient = models.ForeignKey(InventoryItem, on_delete=models.CASCADE, related_name='used_in_recipes')
         quantity_required = models.DecimalField(max_digits=10, decimal_places=2)
 
-        def __str__(self):
-            return f"{self.quantity_required} {self.ingredient.unit} of {self.ingredient.name} for {self.product.name}"
+    def _str_(self):
+        return f"{self.quantity_required} {self.ingredient.unit} of {self.ingredient.name} for 1 {self.product.name}"
