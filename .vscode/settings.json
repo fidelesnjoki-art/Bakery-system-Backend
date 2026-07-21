@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "/home/fidelis/Bakery - Management/Baketrack-Backend/Baketrack/bin/python",
+  "python.pythonPath": "/home/fidelis/Bakery - Management/Baketrack-Backend/Baketrack/bin/python",
+  "python.analysis.extraPaths": [
+    "/home/fidelis/Bakery - Management/Baketrack-Backend/Baketrack/lib/python3.12/site-packages"
+  ]
+}
