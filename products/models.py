@@ -53,3 +53,23 @@ class Sale(models.Model):
     def save(self, *args, **kwargs):
         self.total_price = self.product.price * self.quantity_sold
         super().save(*args, **kwargs)
+
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+
+       
+        if is_new:
+         for recipe_item in self.product.recipe.all():
+            total_needed = recipe_item.quantity_needed * self.quantity_sold
+            inventory = recipe_item.inventory_item
+            inventory.quantity -= total_needed
+            inventory.save()
+
+
+    class RecipeIngredient(models.Model):
+        product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='recipe_ingredients')
+        ingredient = models.ForeignKey(InventoryItem, on_delete=models.CASCADE, related_name='used_in_recipes')
+        quantity_required = models.DecimalField(max_digits=10, decimal_places=2)
+
+        def __str__(self):
+            return f"{self.quantity_required} {self.ingredient.unit} of {self.ingredient.name} for {self.product.name}"
