@@ -7,6 +7,13 @@ PAYMENT_CHOICES =[
         ('MPESA', 'Mpesa')
     ]
     
+UNIT_CHOICES = [
+        ('KG', 'Kilograms'),
+        ('G', 'Grams'),
+        ('L', 'Liters'),
+        ('PCS', 'Pieces'),
+        ('BAG', 'Bags'),
+    ]
 class Category(models.Model):
  name =models.CharField(max_length=100, unique=True)
  def __str__(self):
@@ -17,14 +24,15 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True)
     quantity = models.PositiveIntegerField(default=0)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    unit = models.CharField(max_length=10, choices=UNIT_CHOICES, default='KG')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
     
 class InventoryItem(models.Model):
-   
     name = models.CharField(max_length=100)  
+    unit = models.CharField(max_length=10, choices=UNIT_CHOICES, default='KG')
     quantity = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     low_stock_threshold = models.DecimalField(max_digits=10, decimal_places=2, default=5)
     last_updated = models.DateTimeField(auto_now=True)
@@ -41,6 +49,7 @@ class Sale(models.Model):
     quantity_sold = models.PositiveIntegerField()
     payment_method = models.CharField(max_length=10, choices=PAYMENT_CHOICES, default='CASH')
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
+    unit = models.CharField(max_length=10, choices=UNIT_CHOICES, default='KG')
     sold_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
