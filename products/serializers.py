@@ -2,7 +2,7 @@ from rest_framework import serializers
 from .models import Product
 from .models import InventoryItem
 from .models import Sale
-from .models import RecipeIngredient
+from .models import Category
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
@@ -28,5 +28,16 @@ class RecipeIngredientSerializer(serializers.ModelSerializer):
     ingredient_name = serializers.CharField(source='ingredient.name', read_only=True)
     
     class Meta:
-        model = RecipeIngredient
+        # model = RecipeIngredient
         fields = ['id', 'product', 'product_name', 'ingredient', 'ingredient_name', 'quantity_required']
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta: model = Category; fields = '__all__'
+
+class SaleSerializer(serializers.ModelSerializer):
+    product_name = serializers.ReadOnlyField(source='product.name')
+    class Meta: 
+        model = Sale
+        fields = ['id', 'product', 'product_name', 'quantity_sold', 'payment_method', 'total_price', 'sold_at']
+        read_only_fields = ['total_price', 'sold_at']
