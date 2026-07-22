@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Product, InventoryItem, Sale
+from .models import Category, Product, InventoryItem, Sale, Expense
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -19,3 +19,8 @@ class SaleAdmin(admin.ModelAdmin):
     list_display = ('product', 'quantity_sold', 'payment_method', 'total_price', 'sold_at', 'unit')
     list_filter = ('payment_method', 'sold_at')
     readonly_fields = ('total_price', 'sold_at')
+
+@admin.register(Expense)
+class ExpenseAdmin(admin.ModelAdmin):
+    list_display = ('name', 'expense_type', 'amount', 'date')
+    list_filter = ('expense_type', 'date')

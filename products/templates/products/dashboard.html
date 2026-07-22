@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bakery Dashboard</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .card { background: white; padding: 20px; border-radius: 10px; margin: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .sales { border-left: 5px solid green; }
+        .expenses { border-left: 5px solid red; }
+        .profit { border-left: 5px solid blue; }
+        h1 { color: #333; }
+        h2 { margin: 0; font-size: 28px; }
+    </style>
+</head>
+<body>
+    <h1>{{ period }} Bakery Report</h1>
+    
+    <div class="card sales">
+        <h3>Total Sales</h3>
+        <h2>KES {{ total_sales }}</h2>
+    </div>
+    
+    <div class="card expenses">
+        <h3>Total Expenses</h3>
+        <h2>KES {{ total_expenses }}</h2>
+    </div>
+    
+    <div class="card profit">
+        <h3>Profit</h3>
+        <h2>KES {{ profit }}</h2>
+    </div>
+    
+    <a href="/admin/">Go to Admin</a>
+</body>
+</html>

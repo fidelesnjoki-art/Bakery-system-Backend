@@ -4,6 +4,9 @@ from .views import ProductViewSet
 from .views import InventoryItemViewSet
 from .views import SaleViewSet
 from .views import CategoryViewSet
+from . import views
+
+
 
 router = DefaultRouter()
 router.register(r'products', ProductViewSet)
@@ -12,4 +15,7 @@ router.register(r'sales', SaleViewSet)
 router.register(r'categories', CategoryViewSet)
 urlpatterns = [
     path('', include(router.urls)),
+]
+urlpatterns = [
+    path('dashboard/', views.dashboard, name='dashboard'),
 ]
