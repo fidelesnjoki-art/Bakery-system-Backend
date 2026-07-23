@@ -60,24 +60,23 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = ['total_amount', 'created_at']
 
     def create(self, validated_data):
-       items_data = validated_data.pop('items')
-       order = Order.objects.create(**validated_data)
-       total = 0
-
-       for item_data in items_data:
-        product = item_data['product']
-        item = OrderItem.objects.create(order=order, **item_data)
-        quantity = item_data['quantity']
-        total += item.total_price 
-
-        if product.stock < quantity:
-         raise serializers.ValidationError(
-            f"Not enough stock for {product.name}. Available: {product.stock}, Requested: {quantity}"
-        )
-        product.stock -= item_data['quantity']
-        product.save()
-        
-       order.total_amount = total
-       order.save()
-       return order   
+        items_data = validated_data.pop('items')
+        # Validate stock before creating anything
+        for item_data in items_data:
+            product = item_data['product']
+            if product.stock < item_data['quantity']:
+                raise serializers.ValidationError(
+                    f"Not enough stock for {product.name}. Available: {product.stock}, Requested: {item_data['quantity']}"
+                )
+        order = Order.objects.create(**validated_data)
+        total = 0
+        for item_data in items_data:
+            product = item_data['product']
+            item = OrderItem.objects.create(order=order, **item_data)
+            total += item.total_price
+            product.stock -= item_data['quantity']
+            product.save()
+        order.total_amount = total
+        order.save()
+        return order
 
