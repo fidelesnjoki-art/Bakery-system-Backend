@@ -16,6 +16,7 @@ rpds-py==2026.6.3
 sqlparse==0.5.5
 typing_extensions==4.16.0
 uritemplate==4.2.0
+Pillow
 django-filter
     djangorestframework
     psycopg2-binary

@@ -68,9 +68,16 @@ def dashboard(request):
 class OrderViewSet(viewsets.ModelViewSet): 
     queryset = Order.objects.all().order_by('-created_at')
     serializer_class = OrderSerializer
-    permission_classes = [IsAuthenticated] 
+    permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['status', 'created_at']
+
+    from rest_framework.decorators import action
+    @action(detail=False, methods=['get'], url_path='my_orders')
+    def my_orders(self, request):
+        orders = Order.objects.filter(customer_name=request.user.username).order_by('-created_at')
+        serializer = self.get_serializer(orders, many=True)
+        return Response(serializer.data)
 
 
 @api_view(['GET'])
