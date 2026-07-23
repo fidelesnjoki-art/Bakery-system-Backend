@@ -5,6 +5,9 @@ from .views import InventoryItemViewSet
 from .views import SaleViewSet
 from .views import CategoryViewSet
 from . import views
+from .views import OrderViewSet
+from .views import daily_report
+
 
 
 
@@ -13,9 +16,10 @@ router.register(r'products', ProductViewSet)
 router.register(r'inventory', InventoryItemViewSet)
 router.register(r'sales', SaleViewSet)
 router.register(r'categories', CategoryViewSet)
+router.register(r'orders', OrderViewSet)
+
 urlpatterns = [
     path('', include(router.urls)),
-]
-urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('reports/today/', daily_report),
 ]

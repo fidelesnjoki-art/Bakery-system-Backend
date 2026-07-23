@@ -3,6 +3,10 @@ from .models import Product
 from .models import InventoryItem
 from .models import Sale
 from .models import Category
+from .models import Order
+from .models import OrderItem
+from .models import Product
+
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
@@ -28,7 +32,6 @@ class RecipeIngredientSerializer(serializers.ModelSerializer):
     ingredient_name = serializers.CharField(source='ingredient.name', read_only=True)
     
     class Meta:
-        # model = RecipeIngredient
         fields = ['id', 'product', 'product_name', 'ingredient', 'ingredient_name', 'quantity_required']
 
 
@@ -41,3 +44,40 @@ class SaleSerializer(serializers.ModelSerializer):
         model = Sale
         fields = ['id', 'product', 'product_name', 'quantity_sold', 'payment_method', 'total_price', 'sold_at']
         read_only_fields = ['total_price', 'sold_at']
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.ReadOnlyField(source='product.name')
+    class Meta:
+        model = OrderItem
+        fields = ['id', 'product', 'product_name', 'quantity', 'unit_price', 'total_price']
+        read_only_fields = ['total_price']
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True)
+    class Meta:
+        model = Order
+        fields = ['id', 'customer_name', 'created_at', 'total_amount', 'status', 'items'] 
+        read_only_fields = ['total_amount', 'created_at']
+
+    def create(self, validated_data):
+       items_data = validated_data.pop('items')
+       order = Order.objects.create(**validated_data)
+       total = 0
+
+       for item_data in items_data:
+        product = item_data['product']
+        item = OrderItem.objects.create(order=order, **item_data)
+        quantity = item_data['quantity']
+        total += item.total_price 
+
+        if product.stock < quantity:
+         raise serializers.ValidationError(
+            f"Not enough stock for {product.name}. Available: {product.stock}, Requested: {quantity}"
+        )
+        product.stock -= item_data['quantity']
+        product.save()
+        
+       order.total_amount = total
+       order.save()
+       return order   
+

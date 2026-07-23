@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'corsheaders',
     'products',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
@@ -96,13 +97,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # DRF + JWT + Swagger + CORS Settings
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication', # for browser login
+        'rest_framework.authentication.TokenAuthentication',   # for frontend/app later
+    ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny', # we'll lock this later
-    ]
+        'rest_framework.permissions.IsAuthenticated', # Must be logged in to use API
+    ],
+    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend']
 }
+
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'BakeTrack API',

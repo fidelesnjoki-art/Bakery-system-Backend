@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Product, InventoryItem, Sale, Expense
+from .models import Category, Product, InventoryItem, Sale, Expense, Order, OrderItem
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -24,3 +24,13 @@ class SaleAdmin(admin.ModelAdmin):
 class ExpenseAdmin(admin.ModelAdmin):
     list_display = ('name', 'expense_type', 'amount', 'date')
     list_filter = ('expense_type', 'date')
+
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 1
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ['id', 'customer_name', 'customer_phone', 'total_amount', 'status', 'created_at']
+    list_filter = ['status', 'created_at']
+    inlines = [OrderItemInline] 
