@@ -7,7 +7,7 @@ from .views import CategoryViewSet
 from . import views
 from .views import OrderViewSet
 from .views import daily_report
-
+from .views import RegisterView, ProductListView
 
 
 
@@ -22,4 +22,5 @@ urlpatterns = [
     path('', include(router.urls)),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('reports/today/', daily_report),
+    path('register/', RegisterView.as_view(), name='register'),
 ]

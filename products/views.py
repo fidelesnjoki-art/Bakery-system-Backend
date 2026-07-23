@@ -4,6 +4,11 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+from django.contrib.auth.models import User
+from rest_framework.views import APIView
+
+from rest_framework.permissions import AllowAny
+
 from .models import Product
 from .serializers import ProductSerializer
 from .models import InventoryItem
@@ -18,13 +23,18 @@ from django.utils import timezone
 from datetime import timedelta
 from .models import Order
 from .serializers import OrderSerializer
+from .models import Product
 
 
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    permission_classes = [IsAdminUser] 
+
+    def get_permissions(self):
+        if self.action in ['list', 'retrieve']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
 
 class InventoryItemViewSet(viewsets.ModelViewSet):
     queryset = InventoryItem.objects.all()
@@ -54,6 +64,7 @@ def dashboard(request):
     }
     return render(request, 'products/dashboard.html', context)
 
+
 class OrderViewSet(viewsets.ModelViewSet): 
     queryset = Order.objects.all().order_by('-created_at')
     serializer_class = OrderSerializer
@@ -63,7 +74,7 @@ class OrderViewSet(viewsets.ModelViewSet):
 
 
 @api_view(['GET'])
-@permission_classes([IsAdminUser]) # Only manager can see reports
+@permission_classes([IsAdminUser]) 
 def daily_report(request):
     today = timezone.now().date()
     orders_today = Order.objects.filter(created_at__date=today, status='Paid')
@@ -77,3 +88,32 @@ def daily_report(request):
         'total_orders': total_orders,
     }
     return Response(data)
+
+class ProductListView(APIView):
+    permission_classes = [AllowAny]
+    
+    def get(self, request):
+        products = Product.objects.all()
+        serializer = ProductSerializer(products, many=True)
+        return Response(serializer.data)
+
+
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+    
+    def post(self, request):
+        username = request.data.get('username')
+        email = request.data.get('email')
+        password = request.data.get('password')
+        
+        if not username or not email or not password:
+            return Response({'error': 'All fields are required'}, status=400)
+            
+        if User.objects.filter(username=username).exists():
+            return Response({'error': 'Username already taken'}, status=400)
+            
+        if User.objects.filter(email=email).exists():
+            return Response({'error': 'Email already taken'}, status=400)
+        
+        user = User.objects.create_user(username=username, email=email, password=password)
+        return Response({'message': 'User created successfully'}, status=201)

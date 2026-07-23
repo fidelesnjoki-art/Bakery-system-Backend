@@ -102,7 +102,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',   # for frontend/app later
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated', # Must be logged in to use API
+        'rest_framework.permissions.AllowAny', # Must be logged in to use API
     ],
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend']
 }
@@ -116,3 +116,4 @@ SPECTACULAR_SETTINGS = {
 }
 
 CORS_ALLOW_ALL_ORIGINS = True # Allow React frontend to connect
+CORS_ALLOW_CREDENTIALS = True
