@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'corsheaders',
     'products',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
@@ -92,17 +93,24 @@ USE_TZ = True
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Media files (product images)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # DRF + JWT + Swagger + CORS Settings
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_AUTHENTICATION_CLASSES': (
+    'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
+        'rest_framework.authentication.SessionAuthentication',
+    ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny', # we'll lock this later
-    ]
+        'rest_framework.permissions.AllowAny',
+    ],
+    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend']
 }
+
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'BakeTrack API',
@@ -112,3 +120,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 CORS_ALLOW_ALL_ORIGINS = True # Allow React frontend to connect
+CORS_ALLOW_CREDENTIALS = True
+
+SIMPLE_JWT = {
+    'TOKEN_OBTAIN_SERIALIZER': 'products.serializers.CustomTokenObtainPairSerializer',
+}
