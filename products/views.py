@@ -1,29 +1,20 @@
 from django.shortcuts import render
 from rest_framework import viewsets
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
+from rest_framework.decorators import api_view, permission_classes, action
 from rest_framework.response import Response
 from django.contrib.auth.models import User
 from rest_framework.views import APIView
-
-from rest_framework.permissions import AllowAny
-
-from .models import Product
-from .serializers import ProductSerializer
-from .models import InventoryItem
-from .serializers import InventoryItemSerializer
-from .models import Sale
-from .serializers import SaleSerializer
-from .models import Category
-from .serializers import CategorySerializer
 from django.db.models import Sum
-from .models import Sale, Expense
 from django.utils import timezone
 from datetime import timedelta
-from .models import Order
-from .serializers import OrderSerializer
-from .models import Product
+
+from .models import Product, InventoryItem, Sale, Category, Order, Expense
+from .serializers import (
+    ProductSerializer, InventoryItemSerializer, SaleSerializer,
+    CategorySerializer, OrderSerializer, ExpenseSerializer
+)
 
 
 
@@ -103,6 +94,34 @@ class ProductListView(APIView):
         products = Product.objects.all()
         serializer = ProductSerializer(products, many=True)
         return Response(serializer.data)
+
+
+class ExpenseViewSet(viewsets.ModelViewSet):
+    queryset = Expense.objects.all().order_by('-date')
+    serializer_class = ExpenseSerializer
+    permission_classes = [IsAdminUser]
+
+
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def stats(request):
+    today = timezone.now().date()
+    month_start = today.replace(day=1)
+
+    total_sales = Sale.objects.filter(sold_at__date__gte=month_start).aggregate(total=Sum('total_price'))['total'] or 0
+    total_expenses = Expense.objects.filter(date__gte=month_start).aggregate(total=Sum('amount'))['total'] or 0
+    total_orders = Order.objects.filter(created_at__date__gte=month_start).count()
+    pending_orders = Order.objects.filter(status='Pending').count()
+    profit = float(total_sales) - float(total_expenses)
+
+    return Response({
+        'period': 'This Month',
+        'total_sales': total_sales,
+        'total_expenses': total_expenses,
+        'profit': profit,
+        'total_orders': total_orders,
+        'pending_orders': pending_orders,
+    })
 
 
 class RegisterView(APIView):

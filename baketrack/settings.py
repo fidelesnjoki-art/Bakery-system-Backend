@@ -102,11 +102,11 @@ MEDIA_ROOT = BASE_DIR / 'media'
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication', # for browser login
-        'rest_framework.authentication.TokenAuthentication',   # for frontend/app later
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny', # Must be logged in to use API
+        'rest_framework.permissions.AllowAny',
     ],
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend']
 }
@@ -121,3 +121,7 @@ SPECTACULAR_SETTINGS = {
 
 CORS_ALLOW_ALL_ORIGINS = True # Allow React frontend to connect
 CORS_ALLOW_CREDENTIALS = True
+
+SIMPLE_JWT = {
+    'TOKEN_OBTAIN_SERIALIZER': 'products.serializers.CustomTokenObtainPairSerializer',
+}
